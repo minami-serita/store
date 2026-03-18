@@ -86,3 +86,34 @@ td img {
     width: 100px;
     height: 100px;
 }
+.star-rating {
+  font-size: 24px;   /* 星の大きさを決める */
+  color: #ccc;     /* デフォルトの星の色（未評価の色） */
+  display: inline-block; /* 他の要素と同じ行に表示させる */
+  user-select: none; /* 星をドラッグして選択できないようにする */
+}
+/* 1つ1つの星の見た目 */
+.star-rating .star {
+  /* cursor: pointer; */ /* マウスカーソルが指の形になるようにする（クリックできる場合に）*/
+  transition: color 0.2s ease-in-out; /* 色が変わるときの滑らかさ */
+}
+/* 評価された星の色 (基本の色) */
+
+.star-rating[data-rating="5"] .star:nth-child(-n+5) {
+  color: #ffd700;
+}
+
+.star-rating[data-rating="4"] .star:nth-child(-n+4) {
+  color: #ffd700;
+}
+.star-rating[data-rating="3"] .star:nth-child(-n+3) {
+  color: #ffd700;
+}
+
+.star-rating[data-rating="2"] .star:nth-child(-n+2) {
+  color: #ffd700;
+}
+
+.star-rating[data-rating="1"] .star:nth-child(-n+1) {
+  color: #ffd700;
+}

@@ -13,7 +13,23 @@
 
 <body>
     <h1>===== 商品一覧 =====</h1>
-
+<div class="sort-controls">
+  <form action="" method="get">
+            <!--label for="sort">並び替え：</label-->
+            <select id="sort" name="sort">
+                <option value="price desc">金額高い順</option>
+                <option value="price asc">金額安い順</option>
+                <option value="star_rate desc">★が多い順</option>
+                <option value="total_quantity desc">販売上位順</option>
+            </select>
+            <!--label for="order">昇順降順</label-->
+            <!--select id="order" name="order">
+                <option value="asc">昇順</option>
+                <option value="desc">降順</option>
+            </select-->
+            <input type="submit" value="並び替え">
+            </form>
+</div>
     <% if (errorMessage) { %>
       <div style="color: red;"><%= errorMessage %></div>
     <% } else { %>
@@ -24,11 +40,20 @@
             <div class="product-info">
                 <h2><%= product.name %></h2>
                 <p><%= product.price %>円(税込)</p>
+                <div class="star-rating" data-rating="<%=product.star_rate %>"> <!-- ここを変更！data-rating="3"を追加 -->
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+</div>
             </div>
           </a>
         <% }) %>
       </div>
     <% } %>
+
+    
 </body>
 
 </html>

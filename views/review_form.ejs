@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>口コミ投稿ページ</title>
+  <!-- 必要であれば、ここにCSSのリンクなどを追加 -->
+</head>
+<body>
+  <div style="background-color: white; padding: 40px; border-radius: 5px; max-width: 600px; margin: 50px auto; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
+    <h2><%= product.name %> の口コミを投稿</h2>
+    <!-- フォームの action 先は Node.js の app.post と合わせます -->
+    <form action="/submit_review" method="post">
+      <!-- 隠しフィールドとして商品IDを渡す -->
+      <input type="hidden" name="product_id" value="<%= product.id %>">
+      <!-- 口コミ入力欄 -->
+      <label for="review">口コミ内容:</label><br>
+      <textarea name="review" rows="10" cols="50" placeholder="口コミを入力してください"></textarea><br>
+      <!-- 星の評価など -->
+      <label for="star_rate">評価:</label>
+      <select name="star_rate" id="star_rate">
+        <option value="5">★★★★★</option>
+        <option value="4">★★★★</option>
+        <option value="3">★★★</option>
+        <option value="2">★★</option>
+        <option value="1">★</option>
+      </select><br>
+      <button type="submit">送信する</button>
+      <!-- キャンセルボタンは、前のページに戻るリンクなどに変更 -->
+      <a href="/products/<%= product.id %>" style="margin-left: 10px;">前のページに戻る</a>
+    </form>
+  </div>
+</body>
+</html>

@@ -14,8 +14,8 @@
     <header>
         <nav>
             <ul>
-                <li><a href="/admin/products">商品管理</a></li>
-                <li><a href="/admin/orders">注文管理</a></li>
+                <li><a href="admin/products">商品管理</a></li>
+                <li><a href="admin/orders">注文管理</a></li>
             </ul>
         </nav>
     </header>
@@ -28,19 +28,21 @@
             <table>
                 <thead>
                     <tr>
-                        <th>id</th>
-                        <th>商品名</th>
-                        <th>個数</th>
-                        <th>詳細</th>
+                        <th>注文ID</th>
+                        <th>注文日時</th>
+                        <th>注文商品</th>
+                        <th>注文数</th>
+                        <th>詳細リンク</th>
                     </tr>
                 </thead>
                 <tbody>
                     <% orders.forEach((order) => { %>
                     <tr>
                         <td><%= order.id %></td>
+                        <td><%= order.order_date.toLocaleString("ja-JP",{timezone:"Asia/Tokyo"}) %></td>
                         <td><%= order.name %></td>
                         <td><%= order.quantity %></td>
-                        <td><a href="/admin/orders/<%= order.id %>">詳細</a></td>
+                        <td><a href="admin/orders/show/<%= order.id %>">詳細</a></td>
                     </tr>
                     <% }) %>
                 </tbody>

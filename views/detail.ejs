@@ -12,9 +12,13 @@
     <link rel="stylesheet" href="css/detail.css">
 </head>
 
+
+
+
+
 <body>
     <div class="container">
-        <a href="./">< 商品一覧に戻る</a>
+        <a href="<%= ref_url %>">< 商品一覧に戻る</a>
 
         <!-- id属性がproduct-detailのdiv要素を追加 -->
         <% if (errorMessage) { %>
@@ -28,12 +32,20 @@
                     <p class="product-description"><%= product.description %></p>
                 </div>
             </div>
-
+            <% if (product.stock >0) { %>
             <form action="order" method="post">
                 <input type="hidden" name="product_id" value="<%= product.id %>">
                 <button type="submit" class="purchase-button">購入する</button>
-            </form>
+                </form>
+            <% } else{ %>
+                <button class="buy-button" disabled>在庫なし</button>
+                <% } %>
         <% } %>
+        <input type="hidden" id="product_id_for_review" value="<%= product.id %>">
+
+<!-- 口コミを書くボタン。type="submit" ではなく "button" に変えます -->
+<a href="/products/<%= product.id %>/review" class="purchase-button">口コミを書く</a>
+
         
     </div>
 </body>

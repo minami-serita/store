@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
     <meta charset="UTF-8">
     <base href="<%= basePath %>/" />
@@ -20,6 +19,44 @@
     </header>
     <main>
         <h1>商品追加</h1>
+        <form action="admin/products/create" method="post">
+            <div class="form-group">
+                <label>商品名</label>
+                <input type="text" name="name" required>
+            </div>
+            <div class="form-group">
+                <label>金額</label>
+                <input type="number" name="price">
+            </div>
+            <div class="form-group">
+                <label>画像URL</label>
+                <input type="text" name="image_url">
+            </div>
+            <div class="form-group">
+                <label>在庫数</label>
+                <input type="number" name="stock">
+            </div>
+            <div class="form-group">
+                <label>説明</label>
+                <textarea name="description" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label>おすすめ度</label>
+                <select name="star_rate" id="star_rate_select">
+                <option value="">選択してください</option>
+                <option value="1">★1</option>
+                <option value="2">★★2</option>
+                <option value="3">★★★3</option>
+                <option value="4">★★★★4</option>
+                <option value="5">★★★★★5</option>
+                </select>
+            </div>
+
+
+            <div class="form-actions">
+                <input name="新規作成" type="submit" class="create-button">
+            </div>
+        </form>
 
         
     </main>

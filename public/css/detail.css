@@ -56,3 +56,13 @@ a {
     color: #333;
     line-height: 1.8em;
 }
+.buy-button {
+    background-color: grey;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 20px 40px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}

@@ -21,11 +21,32 @@
     <main>
         <h1>商品管理</h1>
         <a href="admin/products/new" class="new-product-button">新規作成</a>
-
         <% if (errorMessage) { %>
             <div style="color: red;"><%= errorMessage %></div>
         <% } else { %>
-            
+        
+            <table>
+                <tr><th>ID</th><th>商品名</th><th>金額</th><th>画像</th><th>在庫数</th><th>商品説明</th><th>おすすめ度</th><th>編集</th></tr>
+                    
+            <% products.forEach((product)=>{%>
+                <tr>
+            <td><%=product.id %></td>
+            <td><%=product.name %></td>
+            <td><%=product.price %></td>
+            <td><img src="<%=product.image_url %>"alt="<%=product.name %>"></td>
+            <td><%=product.stock %></td>
+            <td><%=product.description%></td>
+            <td><div class="star-rating" data-rating="<%=product.star_rate %>"> 
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+            </div></td>
+            <td><a href="admin/products/edit/<%=product.id %>">編集</a></td>
+                </tr>
+            <%});%>
+            </table>
         <% } %>
     </main>
 </body>

@@ -5,7 +5,8 @@ const connection = mysql.createConnection({
   host: 'mysql',
   user: 'root', // ユーザがrootだとなんでもできるのでよくない
   password: 'mysqlpass', // パスワード記載は特にやばい
-  database: 'store'
+  database: 'store',
+  timezone:"Z"
 });
 // 接続確認(起動時にメッセージ出す)
 connection.connect((error) => {
@@ -39,6 +40,30 @@ app.use((req, res, next)=>{
   next();
 });
 
+// 口コミ投稿フォームを表示するルート
+// 例: /products/20/review のようなURLでアクセス
+app.get("/products/:id/review", (req, res) => {
+  const productId = req.params.id; // URLから商品IDを取得
+  // ここで、商品IDを使ってデータベースから商品の詳細情報を取得する処理があると良いでしょう
+  // 例えば、商品の名前（product.name）を表示するために必要です
+  connection.query(
+    "SELECT * FROM products WHERE id = ?",
+    [productId],
+    (error, products) => {
+      if (error) {
+        console.error(error);
+        res.status(500).send("エラーが発生しました。");
+        return;
+      }
+      if (products.length === 0) {
+        res.status(404).send("商品が見つかりませんでした。");
+        return;
+      }
+      const product = products[0]; // 取得した商品をビューに渡す
+      res.render('review_form', { product: product }); // review_form.ejs を表示
+    }
+  );
+});
 
 /*
  * トップ：商品一覧
@@ -46,9 +71,29 @@ app.use((req, res, next)=>{
 app.get("/", (req, res) => {
 
   let errorMessage = "";
+let sort=req.query.sort || "id desc";
+let sql;
 
+//console.log(sort)
+if (sort === "total_quantity desc"){
+sql=`SELECT
+    p.id, p.name, p.price, p.image_url, p.description, p.favorite, p.stock, p.colors, p.star_rate, p.category,
+    SUM(o.quantity) AS total_quantity
+FROM
+    orders AS o
+JOIN
+    products AS p ON o.product_id = p.id
+GROUP BY
+    o.product_id
+ORDER BY
+    total_quantity DESC;`;
+console.log(sql)
+}else{
+sql=`SELECT * FROM products ORDER BY ${sort}`;
+}
+console.log(sql)
   connection.query(
-    "SELECT * FROM products ORDER BY id DESC", 
+    sql,
     (error, results) => {
       if (error) errorMessage = error.message;
       res.render("index.ejs", { products: results || [], errorMessage });
@@ -69,24 +114,7 @@ app.get("/admin", (req, res)=>{
   res.redirect("/admin/products");
 });
 
-/*
- * 商品詳細
- */
-app.get("/:id", (req, res) => {
-  let errorMessage = "";
-  const id = req.params.id;
 
-  connection.query("SELECT * FROM products WHERE id = ?", 
-    [id], 
-    (error, results) => {
-      if (error) errorMessage = error.message;
-      else if (!results || results.length === 0) errorMessage = "商品が見つかりませんでした";
-      res.render("detail.ejs", 
-        { product: (results && results[0]) || {}, errorMessage }
-      );
-    }
-  );
-});
 
 /*
  * 注文
@@ -182,20 +210,87 @@ app.post("/order", (req, res) => {
  * 管理画面（学習用：空実装）
  */
 app.get("/admin/products", (req, res) => {
-  res.render("admin/products/index.ejs", { products: [], errorMessage: "" });
+  let errorMessage;
+  connection.query(
+    "SELECT* FROM products ORDER BY id DESC",
+    (error,results)=>{
+      if (error)errorMessage = error.message;
+      res.render("admin/products/index.ejs", { products: results ||[], errorMessage: "" });
+    }
+  )
+  
 });
 
 app.get("/admin/products/new", (req, res) => {
   res.render("admin/products/new.ejs", { errorMessage: "" });
 });
-
-app.get("/admin/products/edit", (req, res)=>{
-  res.render("admin/products/edit.ejs", { errorMessage: ""});
+//追加した★の数のデータを送りたい
+app.post("/admin/products/create", (req, res)=>{
+  connection.query(
+    "INSERT INTO products (name, price, image_url, stock, description,star_rate) VALUES (?,?,?,?,?,?)",
+    [req.body.name, req.body.price, req.body.image_url, req.body.stock, req.body.description, req.body.star_rate],
+    (error, results)=>{
+      if(error){
+        console.error(error);
+      }
+      res.redirect('/admin/products');
+    }
+  );
 });
 
-app.get("/admin/orders", (req, res)=>{
-  res.render("admin/orders/index.ejs", { errorMessage: "仮エラー"});
+app.get("/admin/products/edit/:id", (req, res)=>{
+  let errorMessage;
+  //指定のIDの商品データをデータベースから取得
+  connection.query(
+    "SELECT* FROM products where id=?",
+    [req.params.id],
+    (error,results)=>{
+      //エラーの場合は、エラーメッセージを作成
+      if (error) errorMessage = error.message;
+      //edit.ejsに商品一覧or エラーメッセージを渡す
+    res.render("admin/products/edit.ejs", {product:results[0]||[], errorMessage });
+    }
+  )
+  
 });
+app.post("/admin/products/update/:id",(req,res)=>{
+  //商品更新のフォームからデータを受けて、データベースを更新
+  connection.query(
+    'UPDATE products SET name =?,price=?,image_url=?,stock=?,description=?,star_rate=? WHERE id=?',
+    [req.body.name,req.body.price,req.body.image_url,req.body.stock,req.body.description,req.body.star_rate,req.params.id],
+    (error,results)=>{
+      if (error){
+        console.error(error);
+      }
+      //商品一覧にリダイレクト（商品更新されているはず）
+      res.redirect("/admin/products");
+    }
+  )
+});
+
+
+app.post("/submit_review",(req,res)=>{
+  console.log("------- 受信データ -------");
+  console.log("product_id:", req.body.product_id);
+  console.log("review:", req.body.review);
+  console.log("star_rate:", req.body.star_rate);
+  console.log("--------------------------");
+  //口コミ投稿内容をデータベース登録
+  connection.query(
+    "INSERT INTO reviews  (product_id, review, star_rate) VALUES (?,?,?)",
+    [req.body.product_id, req.body.review, req.body.star_rate],
+    (error, results)=>{
+      if(error){
+        console.error("データベース登録エラー:", error);
+      } else {
+        console.log("データベース登録成功！");
+      }
+      res.redirect('/admin/products');
+    }
+  )
+  
+});
+
 
 app.get("/admin/orders/show", (req, res)=>{
   res.render("admin/orders/show.ejs", 
@@ -206,6 +301,60 @@ app.get("/admin/orders/show", (req, res)=>{
         name:"製品名です",
         image_url: "https://placehold.jp/79b74a/ffffff/400x400.png?text=*image*%0AUntitled"
       }});
+});
+
+app.get("/admin/orders",(req,res)=>{
+  let errorMessage;
+
+  //注文一覧をデータベースから取得
+  connection.query(
+    "SELECT o.*,p.name FROM orders as o JOIN products as p on o.product_id=p.id",
+    (error,results)=>{
+      //エラーの場合は、エラーメッセージを作成
+      if(error)errorMessage=error.message;
+
+      //index.ejsに注文一覧orエラーメッセージを渡す
+      res.render("admin/orders/index.ejs",{orders:results || [] ,errorMessage:errorMessage});
+    }
+  )
+});
+app.get("/admin/orders/show/:id",(req,res)=>{
+  let errorMessage;
+
+  //1件の注文データの詳細を取得する
+  connection.query(
+    //*のままだとEJSで、idが商品idになってしまう
+    "select o.*,p.name,p .price, p.image_url FROM orders as o JOIN products as p on o.product_id= p.id where o.id=?",
+    [req.params.id],
+    (error,result)=>{
+      if(error)errorMessage=error.message;
+      //show.ejsに注文詳細orエラーメッセージを渡す
+      //console.log(result[0]);
+      res.render("admin/orders/show.ejs",{order:result[0]||[],errorMessage});
+    }
+  )
+});
+
+/*
+ * 商品詳細
+ */
+app.get("/:id", (req, res) => {
+  let errorMessage = "";
+  const id = req.params.id;
+
+  const referrerUrl = req.get('Referer'); // HTTPヘッダーからRefererを取得
+  console.log("前のページのURL:", referrerUrl);
+
+  connection.query("SELECT * FROM products WHERE id = ?", 
+    [id], 
+    (error, results) => {
+      if (error) errorMessage = error.message;
+      else if (!results || results.length === 0) errorMessage = "商品が見つかりませんでした";
+      res.render("detail.ejs", 
+        { product: (results && results[0]) || {}, errorMessage, ref_url: referrerUrl }
+        );
+    }
+    );
 });
 
 /*
